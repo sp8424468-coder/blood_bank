@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BloodLink{% endblock %} — Emergency Donor Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson:   #C1121F;
+      --deep-red:  #780000;
+      --blood:     #9B0000;
+      --bg:        #0A0A0A;
+      --surface:   #111111;
+      --card:      #181818;
+      --border:    #2A2A2A;
+      --text:      #E8E8E8;
+      --muted:     #666;
+      --accent:    #FF2D44;
+      --safe:      #22C55E;
+      --warn:      #F59E0B;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-logo::before { content: "🩸"; font-size: 1.1rem; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    nav a:hover, nav a.active {
+      color: var(--text);
+      background: var(--card);
+    }
+    .nav-emergency {
+      margin-left: auto;
+      background: var(--crimson) !important;
+      color: white !important;
+      font-weight: 600 !important;
+    }
+    .nav-emergency:hover { background: var(--accent) !important; }
+
+    /* ── Main ── */
+    main { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+    /* ── Page Header ── */
+    .page-header {
+      margin-bottom: 2rem;
+      border-left: 3px solid var(--crimson);
+      padding-left: 1rem;
+    }
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .page-header p { color: var(--muted); font-size: 0.82rem; margin-top: 0.3rem; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Stats Grid ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--crimson);
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.2rem; }
+
+    /* ── Blood Group Grid ── */
+    .blood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.75rem; }
+    .blood-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .blood-card:hover { border-color: var(--crimson); }
+    .blood-type {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .blood-units { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+    .blood-units span { font-size: 1.1rem; color: var(--text); font-weight: 600; }
+    .blood-low .blood-type { color: var(--warn); }
+    .blood-critical .blood-type { color: var(--accent); }
+    .blood-critical { border-color: #3A0000; background: #130000; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      text-align: left;
+      padding: 0.6rem 1rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 0.75rem 1rem; border-bottom: 1px solid #1A1A1A; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-red    { background: #2A0000; color: var(--accent); border: 1px solid #4A0000; }
+    .badge-green  { background: #002A10; color: var(--safe);   border: 1px solid #004A20; }
+    .badge-yellow { background: #2A1A00; color: var(--warn);   border: 1px solid #4A3000; }
+    .badge-gray   { background: #1A1A1A; color: var(--muted);  border: 1px solid var(--border); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.2rem;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary { background: var(--crimson); color: white; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--crimson); color: var(--accent); }
+    .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.72rem; }
+    .btn-danger { background: #1A0000; color: var(--accent); border: 1px solid #3A0000; }
+    .btn-danger:hover { background: var(--crimson); color: white; }
+
+    /* ── Forms ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--crimson); }
+    select option { background: var(--card); }
+
+    /* ── Actions Row ── */
+    .actions { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ── Urgency Pulse ── */
+    @keyframes pulse-red { 0%,100% { box-shadow: 0 0 0 0 rgba(193,18,31,0.4); } 50% { box-shadow: 0 0 0 6px rgba(193,18,31,0); } }
+    .urgent { animation: pulse-red 2s infinite; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-logo">BloodLink</a>
+    <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Dashboard</a>
+    <a href="/donors" {% if '/donors' in request.path %}class="active"{% endif %}>Donors</a>
+    <a href="/requests" {% if '/requests' in request.path %}class="active"{% endif %}>Requests</a>
+    <a href="/stock" {% if '/stock' in request.path %}class="active"{% endif %}>Blood Stock</a>
+    <a href="/requests/add" class="nav-emergency btn">+ Emergency Request</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>BloodLink — Blood Bank & Emergency Donor Network &nbsp;|&nbsp; DBMS Project</footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ donor_count }}</div>
+    <div class="stat-label">Available Donors</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stock | sum(attribute='units') }}</div>
+    <div class="stat-label">Total Units in Stock</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color: var(--warn);">{{ pending_requests }}</div>
+    <div class="stat-label">Pending Requests</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color: var(--safe);">{{ stock | selectattr('units', 'gt', 5) | list | length }}</div>
+    <div class="stat-label">Groups Well-Stocked</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; flex-wrap:wrap;">
+
+  <div class="card">
+    <div class="card-title">🩸 Blood Stock Overview</div>
+    <div class="blood-grid">
+      {% for s in stock %}
+      <div class="blood-card {% if s.units == 0 %}blood-critical{% elif s.units < 5 %}blood-low{% endif %}">
+        <div class="blood-type">{{ s.blood_group }}</div>
+        <div class="blood-units"><span>{{ s.units }}</span> units</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Recent Requests</div>
+    {% if recent_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Patient</th><th>Group</th><th>Urgency</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for r in recent_requests %}
+          <tr>
+            <td>{{ r.patient_name }}</td>
+            <td><span class="badge badge-red">{{ r.blood_group }}</span></td>
+            <td>
+              {% if r.urgency == 'Critical' %}
+                <span class="badge badge-red urgent">Critical</span>
+              {% elif r.urgency == 'High' %}
+                <span class="badge badge-yellow">High</span>
+              {% else %}
+                <span class="badge badge-gray">Normal</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.status == 'Fulfilled' %}
+                <span class="badge badge-green">Fulfilled</span>
+              {% elif r.status == 'Pending' %}
+                <span class="badge badge-yellow">Pending</span>
+              {% else %}
+                <span class="badge badge-gray">{{ r.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color:var(--muted); font-size:0.82rem;">No requests yet.</p>
+    {% endif %}
+    <div style="margin-top:1rem;">
+      <a href="/requests" class="btn btn-outline btn-sm">View All Requests →</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:1.5rem;" class="card">
+  <div class="card-title">🔍 Quick Donor Finder</div>
+  <div style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap;">
+    <div class="form-group">
+      <label>Blood Group</label>
+      <select id="qbg">
+        <option value="">Select...</option>
+        {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+        <option value="{{ g }}">{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="findDonors()">Find Donors</button>
+  </div>
+  <div id="donor-results" style="margin-top:1rem;"></div>
+</div>
+
+<script>
+async function findDonors() {
+  const bg = document.getElementById('qbg').value;
+  if (!bg) return;
+  const res = await fetch(`/api/find-donors?blood_group=${encodeURIComponent(bg)}`);
+  const donors = await res.json();
+  const el = document.getElementById('donor-results');
+  if (!donors.length) {
+    el.innerHTML = '<p style="color:var(--warn);font-size:0.82rem;">⚠ No available donors found for this blood group.</p>';
+    return;
+  }
+  el.innerHTML = `<table><thead><tr><th>Name</th><th>City</th><th>Phone</th><th>Group</th></tr></thead><tbody>` +
+    donors.map(d => `<tr><td>${d.name}</td><td>${d.city}</td><td>${d.phone}</td><td><span class="badge badge-red">${d.blood_group}</span></td></tr>`).join('') +
+    `</tbody></table>`;
+}
+</script>
+{% endblock %}

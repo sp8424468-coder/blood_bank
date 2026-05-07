@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Blood Stock{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Blood Stock Management</h1>
+  <p>Monitor inventory and record additions / usage</p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+
+  <div class="card">
+    <div class="card-title">Current Inventory</div>
+    <div class="blood-grid">
+      {% for s in stock %}
+      <div class="blood-card {% if s.units == 0 %}blood-critical{% elif s.units < 5 %}blood-low{% endif %}">
+        <div class="blood-type">{{ s.blood_group }}</div>
+        <div class="blood-units"><span>{{ s.units }}</span> units</div>
+        {% if s.units == 0 %}
+          <div style="font-size:0.65rem;color:var(--accent);margin-top:0.3rem;">CRITICAL</div>
+        {% elif s.units < 5 %}
+          <div style="font-size:0.65rem;color:var(--warn);margin-top:0.3rem;">LOW</div>
+        {% else %}
+          <div style="font-size:0.65rem;color:var(--safe);margin-top:0.3rem;">OK</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Update Stock</div>
+    <form method="POST" action="/stock/update">
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="form-group">
+          <label>Blood Group</label>
+          <select name="blood_group" required>
+            {% for s in stock %}
+            <option value="{{ s.blood_group }}">{{ s.blood_group }} ({{ s.units }} units)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Action</label>
+          <select name="action">
+            <option value="add">➕ Add Units (donation received)</option>
+            <option value="use">➖ Use Units (dispatched to patient)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Number of Units</label>
+          <input type="number" name="units" min="1" value="1" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Update Stock</button>
+    </form>
+  </div>
+
+</div>
+
+<div class="card" style="margin-top:1.5rem;">
+  <div class="card-title">Recent Donations</div>
+  {% if donations %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Donor</th><th>Blood Group</th><th>Units</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for d in donations %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td><span class="badge badge-red">{{ d.blood_group }}</span></td>
+          <td>{{ d.units }}</td>
+          <td style="color:var(--muted);font-size:0.78rem;">{{ d.donated_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:var(--muted);font-size:0.85rem;">No donations recorded yet. Click <strong>Donated</strong> on a donor's record to log one.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

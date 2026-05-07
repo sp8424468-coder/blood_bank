@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Blood Requests</h1>
+  <p>Incoming emergency and scheduled blood requests</p>
+</div>
+
+<div class="actions">
+  <a href="/requests/add" class="btn btn-primary">+ New Request</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    {% if requests %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Patient</th><th>Group</th><th>Units</th>
+          <th>Hospital</th><th>Contact</th><th>Urgency</th><th>Status</th><th>Requested</th><th>Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td style="color:var(--muted);">{{ r.id }}</td>
+          <td><strong>{{ r.patient_name }}</strong></td>
+          <td><span class="badge badge-red">{{ r.blood_group }}</span></td>
+          <td>{{ r.units_needed }}</td>
+          <td>{{ r.hospital }}</td>
+          <td>{{ r.contact }}</td>
+          <td>
+            {% if r.urgency == 'Critical' %}
+              <span class="badge badge-red urgent">🔴 Critical</span>
+            {% elif r.urgency == 'High' %}
+              <span class="badge badge-yellow">🟡 High</span>
+            {% else %}
+              <span class="badge badge-gray">Normal</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.status == 'Fulfilled' %}
+              <span class="badge badge-green">✓ Fulfilled</span>
+            {% elif r.status == 'Rejected' %}
+              <span class="badge badge-red">✗ Rejected</span>
+            {% else %}
+              <span class="badge badge-yellow">Pending</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--muted);font-size:0.75rem;">{{ r.requested_at[:10] }}</td>
+          <td>
+            <form method="POST" action="/requests/update/{{ r.id }}" style="display:flex;gap:0.3rem;">
+              <select name="status" style="padding:0.25rem 0.5rem;font-size:0.72rem;">
+                <option {% if r.status=='Pending' %}selected{% endif %}>Pending</option>
+                <option {% if r.status=='Fulfilled' %}selected{% endif %}>Fulfilled</option>
+                <option {% if r.status=='Rejected' %}selected{% endif %}>Rejected</option>
+              </select>
+              <button type="submit" class="btn btn-outline btn-sm">✓</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);padding:1rem;font-size:0.85rem;">No requests yet. <a href="/requests/add" style="color:var(--accent);">Add one →</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
